@@ -5,6 +5,7 @@
 - **Decisores:** Rafael Lima (CTO), Thiago Fonseca, Juliana Prado
 - **Relações:**
   - depends on [ADR-010](ADR-010-hospedagem-na-aws.md)
+  - depends on [ADR-005](ADR-005-fila-redis-com-worker-dedicado.md)
   - relates to [ADR-011](ADR-011-anexos-no-s3-com-url-pre-assinada.md)
 
 ## Contexto e problema

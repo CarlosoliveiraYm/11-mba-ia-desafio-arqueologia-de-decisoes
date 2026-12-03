@@ -88,6 +88,7 @@ flowchart LR
     A009 -.->|depends on| A008
     A011 -.->|depends on| A010
     A012 -.->|depends on| A010
+    A012 -.->|depends on| A005
     A014 -.->|depends on| A013
     A008 ---|relates to| A001
     A006 ---|relates to| A005

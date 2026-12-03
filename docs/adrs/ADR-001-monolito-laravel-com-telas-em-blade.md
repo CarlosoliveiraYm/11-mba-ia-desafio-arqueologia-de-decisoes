@@ -14,7 +14,7 @@ Era preciso decidir a stack e a forma de construir o sistema.
 
 ## Opções consideradas
 
-1. **Monólito PHP/Laravel com telas em Blade**, sem front-end separado.
+1. **Monólito PHP com Laravel e telas em Blade**, sem front-end separado.
 2. **Back-end em Node com uma SPA em React.**
 
 ## Decisão

@@ -8,7 +8,7 @@
 
 ## Contexto e problema
 
-Em 2021-08-09, uma segunda instância da aplicação subiu atrás do balanceador ([ADR-010](ADR-010-hospedagem-na-aws.md)). No dia seguinte, a Clínica Movimento relatou que "o anexo sumiu": o exame enviado de manhã dava 404, e o erro se reproduzia "uma vez sim uma vez não". Causa: os anexos ficavam em storage/app/anexos (diretório não versionado), no disco local do servidor; "upload caiu numa instância e o download na outra" (Juliana, #arquitetura, 2021-08-10). A segunda instância foi retirada até a correção.
+Em 2021-08-09, uma segunda instância da aplicação subiu atrás do balanceador ([ADR-010](ADR-010-hospedagem-na-aws.md)). No dia seguinte, a Clínica Movimento relatou que "o anexo sumiu": o exame enviado de manhã dava 404, e o erro se reproduzia "uma vez sim uma vez não". Causa: os anexos ficavam na pasta `anexos` dentro de `storage/app` (o conteúdo não é versionado), no disco local do servidor; "upload caiu numa instância e o download na outra" (Juliana, #arquitetura, 2021-08-10). A segunda instância foi retirada até a correção.
 
 ## Opções consideradas
 
@@ -19,17 +19,17 @@ Em 2021-08-09, uma segunda instância da aplicação subiu atrás do balanceador
 
 ## Decisão
 
-Opção 2: "anexos vão pro S3. download por URL pré-assinada (`temporaryUrl`), expirando em poucos minutos. o arquivo nunca fica público" (Rafael, 2021-08-10 11:05). O bucket foi criado com bloqueio de acesso público e criptografia, e a aplicação ganhou uma role só com put/get nele (Thiago, 11:08). Os arquivos existentes foram copiados por um comando de migração (`anexos:migrar-para-s3`), cerca de 41 mil, e o disco local foi apagado depois da conferência das contagens (2021-08-18/19).
+Opção 2: "anexos vão pro S3. download por URL pré-assinada (`temporaryUrl`), expirando em poucos minutos. o arquivo nunca fica público" (Rafael, 2021-08-10 11:05). O bucket foi criado com bloqueio de acesso público e criptografia, e a aplicação ganhou uma role só com permissão de gravar e ler objetos nele (Thiago, 11:08). Os arquivos existentes foram copiados por um comando de migração (`anexos:migrar-para-s3`), cerca de 41 mil, e o disco local foi apagado depois da conferência das contagens (2021-08-18 e 2021-08-19).
 
 ## Consequências
 
 ### Positivas
 - A aplicação deixou de depender do disco da instância para anexos, e as duas instâncias voltaram ao balanceador em 2021-08-18, com upload e download testados alternando instâncias.
 - O arquivo nunca é público: o download usa uma URL temporária, hoje com 10 minutos de validade (`ArmazenamentoAnexos::VALIDADE_MINUTOS`).
-- Os caminhos no bucket são separados por tenant (tenants/{id}/agendamentos/{id}/...) em `app/Anexos/ArmazenamentoAnexos.php`.
+- Os caminhos no bucket são separados por tenant (prefixo "tenants", seguido do id da clínica e do id do agendamento) em `app/Anexos/ArmazenamentoAnexos.php`.
 
 ### Negativas
-- Mais uma dependência externa, e o desenvolvimento local precisa de um S3 simulado: hoje adobe/s3mock no `docker-compose.yml`, com o bucket criado na subida (`23ac85a`).
+- Mais uma dependência externa, e o desenvolvimento local precisa de um S3 simulado: hoje o S3Mock da Adobe no `docker-compose.yml`, com o bucket criado na subida (`23ac85a`).
 - O download deixou de passar pelo Laravel conferindo o login a cada byte: quem tiver a URL pré-assinada a usa até ela expirar.
 - Ajustes posteriores de `content-type` (`6ac7756`) e do Flysystem 3 (`d83fcc2`).
 

@@ -12,7 +12,7 @@ A API do app do paciente ([ADR-008](ADR-008-api-rest-versionada-na-url-no-monoli
 
 ## Opções consideradas
 
-1. **JWT com tymon/jwt-auth**, que a Beatriz usava no emprego anterior, com revogação por blacklist no cache ou token curto com refresh.
+1. **JWT com o pacote jwt-auth (de tymon)**, que a Beatriz usava no emprego anterior, com revogação por blacklist no cache ou token curto com refresh.
 2. **Laravel Sanctum**, com token opaco guardado no banco.
 
 ## Decisão
