@@ -1,0 +1,28 @@
+@startuml horalis-c1
+' C4 nível 1 (Contexto) da Horalis no estado atual (HEAD).
+' Fontes: docs/HLD.md, routes/web.php, routes/api.php, config/lembretes.php, config/sentry.php.
+!include <C4/C4_Context>
+
+title Horalis - C1 Contexto do sistema (estado atual)
+
+Person(equipe, "Equipe da clínica", "Recepção, profissionais e admin. Usam o painel web para agenda, pacientes, anexos e lista de espera.")
+Person(paciente, "Paciente", "Marca, reagenda e cancela consultas pelo app; recebe lembretes de consulta.")
+
+System(horalis, "Horalis", "SaaS multi-clínica de agendamento: painel web, API /api/v1 para o app do paciente e lembretes automáticos.")
+
+System_Ext(app, "App do paciente", "Aplicativo mobile publicado nas lojas. Fora deste repositório; cliente da API v1.")
+System_Ext(whatsapp, "WhatsApp Cloud API (Meta)", "Canal principal dos lembretes, por mensagem de template, para pacientes com opt-in.")
+System_Ext(twilio, "Twilio", "API de SMS. Canal de fallback dos lembretes.")
+System_Ext(sentry, "Sentry", "Monitoramento de erros da aplicação.")
+
+Rel(equipe, horalis, "Usa o painel web", "HTTPS")
+Rel(paciente, app, "Usa")
+Rel(app, horalis, "Consome a API v1", "HTTPS/JSON, token Sanctum")
+Rel(horalis, whatsapp, "Envia lembretes", "HTTPS/JSON")
+Rel(horalis, twilio, "Envia lembretes por SMS (fallback)", "HTTPS")
+Rel(horalis, sentry, "Reporta erros", "HTTPS")
+Rel(whatsapp, paciente, "Entrega o lembrete", "WhatsApp")
+Rel(twilio, paciente, "Entrega o lembrete", "SMS")
+
+SHOW_LEGEND()
+@enduml
